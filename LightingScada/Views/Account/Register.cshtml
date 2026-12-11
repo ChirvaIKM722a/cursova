@@ -1,0 +1,20 @@
+@model LightingScada.Models.RegisterViewModel
+@{
+    ViewData["Title"] = "Реєстрація";
+}
+
+<div class="login-box">
+    <h2>Реєстрація оператора</h2>
+    <form method="post" asp-action="Register">
+        <div asp-validation-summary="All" class="login-error"></div>
+        <label asp-for="Email"></label>
+        <input asp-for="Email" autocomplete="username" autofocus />
+        <label asp-for="Password"></label>
+        <input asp-for="Password" autocomplete="new-password" />
+        <label asp-for="ConfirmPassword"></label>
+        <input asp-for="ConfirmPassword" autocomplete="new-password" />
+        <button class="btn-save" type="submit">Зареєструватися</button>
+    </form>
+    <p class="note">Пароль: щонайменше 8 символів і хоча б одна цифра.</p>
+    <p class="note">Вже є обліковий запис? <a asp-action="Login">Увійти</a></p>
+</div>

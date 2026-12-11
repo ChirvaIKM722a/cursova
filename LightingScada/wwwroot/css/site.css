@@ -74,7 +74,7 @@ a { color: #3f8fd2; }
 
 .indicator.alarm { fill: rgba(192,57,43,.25); stroke: #c0392b; stroke-width: 3; }
 
-/* навігація та вхід */
+
 .top-nav { display: flex; gap: 16px; margin-left: 24px; flex: 1; }
 .top-nav a, .auth-box a { color: #fff; text-decoration: none; }
 .top-nav a:hover, .auth-box a:hover { text-decoration: underline; }
@@ -84,3 +84,9 @@ a { color: #3f8fd2; }
 .login-box form { display: flex; flex-direction: column; gap: 8px; }
 .login-box input { padding: 8px; border: 1px solid var(--off); border-radius: 6px; background: var(--bg); color: var(--fg); }
 .login-error { color: #c0392b; font-size: 14px; }
+
+
+.hist tr.fail td { background: rgba(192,57,43,.22); }
+.auth-box { display: flex; gap: 12px; align-items: center; }
+.login-box .check { display: flex; gap: 6px; align-items: center; font-size: 14px; }
+.login-box .check input { width: auto; }

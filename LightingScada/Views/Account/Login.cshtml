@@ -8,10 +8,12 @@
     <form method="post" asp-action="Login">
         <input type="hidden" asp-for="ReturnUrl" />
         <div asp-validation-summary="All" class="login-error"></div>
-        <label asp-for="UserName"></label>
-        <input asp-for="UserName" autocomplete="username" autofocus />
+        <label asp-for="Email"></label>
+        <input asp-for="Email" autocomplete="username" autofocus />
         <label asp-for="Password"></label>
         <input asp-for="Password" autocomplete="current-password" />
+        <label class="check"><input asp-for="RememberMe" type="checkbox" /> Запам'ятати мене</label>
         <button class="btn-save" type="submit">Увійти</button>
     </form>
+    <p class="note">Немає облікового запису? <a asp-action="Register">Зареєструватися</a></p>
 </div>
