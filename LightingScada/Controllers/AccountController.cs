@@ -1,5 +1,6 @@
 using LightingScada.Data;
 using LightingScada.Models;
+using LightingScada.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -79,6 +80,8 @@ public class AccountController : Controller
 
         if (result.Succeeded)
         {
+            // Принцип найменших привілеїв: новий користувач отримує роль Operator
+            await _userManager.AddToRoleAsync(user, AppRoles.Operator);
             await _signInManager.SignInAsync(user, isPersistent: false);
             return RedirectToAction("Index", "Home");
         }
@@ -89,6 +92,9 @@ public class AccountController : Controller
 
         return View(model);
     }
+
+    [HttpGet]
+    public IActionResult AccessDenied() => View();
 
     [HttpPost]
     [ValidateAntiForgeryToken]

@@ -14,7 +14,15 @@
             {
                 <a asp-controller="Home" asp-action="Index">Мнемосхема</a>
                 <a asp-controller="Home" asp-action="History">Історія</a>
-                <a asp-controller="Journal" asp-action="Index">Журнал</a>
+                @if (User.IsInRole(AppRoles.Technician) || User.IsInRole(AppRoles.Admin))
+                {
+                    <a asp-controller="Settings" asp-action="Index">Налаштування</a>
+                }
+                @if (User.IsInRole(AppRoles.Admin))
+                {
+                    <a asp-controller="Users" asp-action="Index">Користувачі</a>
+                    <a asp-controller="Journal" asp-action="Index">Журнал</a>
+                }
             }
         </nav>
         <div class="scada-clock">
@@ -25,6 +33,18 @@
             @if (User.Identity != null && User.Identity.IsAuthenticated)
             {
                 <form method="post" asp-controller="Account" asp-action="Logout">
+                    @if (User.IsInRole(AppRoles.Admin))
+                    {
+                        <span class="role-badge admin">Admin</span>
+                    }
+                    @if (User.IsInRole(AppRoles.Technician))
+                    {
+                        <span class="role-badge technician">Technician</span>
+                    }
+                    @if (User.IsInRole(AppRoles.Operator))
+                    {
+                        <span class="role-badge operator">Operator</span>
+                    }
                     <span>@User.Identity.Name</span>
                     <button class="btn-logout">Вийти</button>
                 </form>

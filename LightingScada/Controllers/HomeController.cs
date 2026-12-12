@@ -29,7 +29,7 @@ public class HomeController : Controller
     // Зберігає поточні показання з пам'яті в базу даних
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Policy = "CanReadSavings")]
+    [Authorize(Policy = "CanSaveReadings")]
     public async Task<IActionResult> Save()
     {
         string userName = User.Identity?.Name ?? "unknown";

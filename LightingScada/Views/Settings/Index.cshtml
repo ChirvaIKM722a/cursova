@@ -1,0 +1,27 @@
+@model IReadOnlyList<LightingScada.Services.AlarmLimit>
+@{
+    ViewData["Title"] = "Налаштування";
+}
+
+<h2>Пороги тривоги</h2>
+<p class="msg">@TempData["Message"]</p>
+
+<table class="hist">
+    <tr><th>Датчик</th><th>Тривога вище</th><th>Діапазон</th></tr>
+    @foreach (var s in Model)
+    {
+        <tr>
+            <td>@s.Name</td>
+            <td>
+                <form method="post" asp-action="UpdateMax" class="inline-form">
+                    <input type="hidden" name="topic" value="@s.Topic" />
+                    <input type="number" name="max" value="@s.Max" />
+                    <span>@s.Unit</span>
+                    <button class="btn-save">Зберегти</button>
+                </form>
+            </td>
+            <td>@s.RangeMin…@s.RangeMax @s.Unit</td>
+        </tr>
+    }
+</table>
+<p class="note">Новий поріг застосовується до мнемосхеми після оновлення сторінки.</p>

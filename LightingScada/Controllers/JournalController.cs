@@ -1,11 +1,12 @@
 using LightingScada.Data;
+using LightingScada.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace LightingScada.Controllers;
 
-[Authorize] // У наступній роботі доступ можна обмежити роллю Admin
+[Authorize(Roles = AppRoles.Admin)]
 public class JournalController : Controller
 {
     private readonly ApplicationDbContext _db;

@@ -1,3 +1,4 @@
+@inject LightingScada.Services.AlarmSettingsService Alarms
 @{
     ViewData["Title"] = "Мнемосхема";
     var uk = new System.Globalization.CultureInfo("uk-UA");
@@ -5,7 +6,7 @@
     DateTime first = new DateTime(today.Year, today.Month, 1);
     int offset = ((int)first.DayOfWeek + 6) % 7; // початок тижня — понеділок
     int days = DateTime.DaysInMonth(today.Year, today.Month);
-    int lightMax = 350; // поріг аварійного підсвічування, лк
+    int lightMax = Alarms.GetMax("lighting/1/sensors/room1/light"); // поріг задають Technician/Admin
 }
 
 <div class="status-bar">
