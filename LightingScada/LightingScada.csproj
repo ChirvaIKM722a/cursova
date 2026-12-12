@@ -3,6 +3,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>2ad502b9-a3c6-4b6a-bce3-35d690a011ae</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="MQTTnet" Version="5.2.0.1603" />

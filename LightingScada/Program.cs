@@ -1,5 +1,6 @@
 using LightingScada.Data;
 using LightingScada.Models;
+using LightingScada.Notifications;
 using LightingScada.Security;
 using LightingScada.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -14,6 +15,16 @@ builder.Services.AddSingleton<SensorDataStore>();
 builder.Services.AddSingleton<ActuatorStateCache>();
 builder.Services.AddSingleton<SchemeConfigService>();
 builder.Services.AddSingleton<AlarmSettingsService>();
+
+// Сповіщення: Telegram + резервний канал у лог
+builder.Services.Configure<TelegramOptions>(
+    builder.Configuration.GetSection("Telegram"));
+builder.Services.AddHttpClient();
+builder.Services.AddSingleton<INotificationChannel, TelegramChannel>();
+builder.Services.AddSingleton<INotificationChannel, LogChannel>();
+builder.Services.AddSingleton<NotificationService>();
+builder.Services.AddSingleton<AlarmMonitor>();
+
 builder.Services.AddHostedService<MqttSubscriberService>();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -50,7 +61,6 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddAuthorization(options =>
 {
-    // Закрито за замовчуванням: усі кінцеві точки без власних правил вимагають входу
     options.FallbackPolicy = new AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
         .Build();

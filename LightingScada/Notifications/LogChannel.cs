@@ -1,0 +1,28 @@
+namespace LightingScada.Notifications;
+
+/// <summary>Резервний канал: запис у лог застосунку. Налаштувань не потребує.</summary>
+public class LogChannel : INotificationChannel
+{
+    private readonly ILogger<LogChannel> _logger;
+
+    public LogChannel(ILogger<LogChannel> logger)
+    {
+        _logger = logger;
+    }
+
+    public string Name
+    {
+        get { return "Журнал"; }
+    }
+
+    public bool IsConfigured
+    {
+        get { return true; }
+    }
+
+    public Task<bool> SendAsync(string message)
+    {
+        _logger.LogWarning("СПОВІЩЕННЯ: {Message}", message);
+        return Task.FromResult(true);
+    }
+}

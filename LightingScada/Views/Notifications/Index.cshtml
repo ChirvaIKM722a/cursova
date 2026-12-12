@@ -1,0 +1,23 @@
+@using LightingScada.Notifications
+@model IReadOnlyList<INotificationChannel>
+@{
+    ViewData["Title"] = "Сповіщення";
+}
+
+<h2>Канали сповіщень</h2>
+<p class="msg">@TempData["Message"]</p>
+
+<table class="hist">
+    <tr><th>Канал</th><th>Стан</th></tr>
+    @foreach (INotificationChannel channel in Model)
+    {
+        <tr>
+            <td>@channel.Name</td>
+            <td>@(channel.IsConfigured ? "налаштовано" : "не налаштовано")</td>
+        </tr>
+    }
+</table>
+
+<form method="post" asp-action="Test" class="save-form">
+    <button class="btn-save">Надіслати тестове повідомлення</button>
+</form>

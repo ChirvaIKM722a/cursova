@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using BuildingLightingSystem.Entities;
 using LightingScada.Models;
+using LightingScada.Notifications;
 using Microsoft.Extensions.Options;
 using MQTTnet;
 
@@ -12,17 +13,20 @@ public class MqttSubscriberService : BackgroundService
     private readonly MqttSettings _settings;
     private readonly SensorDataStore _store;
     private readonly ActuatorStateCache _actuatorCache;
+    private readonly AlarmMonitor _alarms;
     private readonly ILogger<MqttSubscriberService> _logger;
 
     public MqttSubscriberService(
         IOptions<MqttSettings> settings,
         SensorDataStore store,
         ActuatorStateCache actuatorCache,
+        AlarmMonitor alarms,
         ILogger<MqttSubscriberService> logger)
     {
         _settings = settings.Value;
         _store = store;
         _actuatorCache = actuatorCache;
+        _alarms = alarms;
         _logger = logger;
     }
 
@@ -31,7 +35,7 @@ public class MqttSubscriberService : BackgroundService
         var factory = new MqttClientFactory();
         using var client = factory.CreateMqttClient();
 
-        client.ApplicationMessageReceivedAsync += e =>
+        client.ApplicationMessageReceivedAsync += async e =>
         {
             try
             {
@@ -53,7 +57,7 @@ public class MqttSubscriberService : BackgroundService
                             : "",
                         ChangedAtUtc = root.GetProperty("changedAtUtc").GetDateTimeOffset()
                     });
-                    return Task.CompletedTask;
+                    return;
                 }
 
 
@@ -65,12 +69,14 @@ public class MqttSubscriberService : BackgroundService
                     DateTimeOffset.UtcNow);
 
                 _store.Update(reading);
+
+
+                await _alarms.CheckAsync(reading);
             }
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Не вдалося обробити MQTT-повідомлення");
             }
-            return Task.CompletedTask;
         };
 
         var options = new MqttClientOptionsBuilder()
