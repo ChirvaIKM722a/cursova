@@ -1,3 +1,5 @@
+@using BuildingLightingSystem.Entities
+@model IReadOnlyList<ActuatorView>
 @inject LightingScada.Services.AlarmSettingsService Alarms
 @{
     ViewData["Title"] = "Мнемосхема";
@@ -53,6 +55,19 @@
         <text x="12" y="52" class="ind-value" id="motion-value">—</text>
         <text x="198" y="52" class="ind-unit" text-anchor="end" id="motion-unit">0/1</text>
     </g>
+
+    <!-- Виконавчі механізми: початковий стан «ВИМК» до першого повідомлення від брокера -->
+    @foreach (ActuatorView a in Model)
+    {
+        <g class="actuator off" data-topic="@a.Topic" data-kind="@a.Kind" transform="translate(@a.X,@a.Y)">
+            <title>Очікування стану від брокера…</title>
+            <rect width="200" height="56" rx="8" class="act-box" />
+            <circle cx="26" cy="28" r="11" class="act-icon" />
+            <text x="52" y="23" class="act-name">@a.Name</text>
+            <text x="52" y="44" class="act-state">ВИМК</text>
+            <text x="190" y="44" class="act-time" text-anchor="end"></text>
+        </g>
+    }
 </svg>
 
     <table class="cal">
@@ -79,8 +94,9 @@
     </table>
 </div>
 
-<p class="note">Стан світильника розраховується на мнемосхемі за показаннями датчиків
-(рух і освітленість &lt; 300 лк). Уставки та керування виконавчими пристроями в цій роботі не реалізуються.</p>
+<p class="note">Виконавчі механізми перемикає симулятор за правилами з гістерезисом: освітлення вмикається
+при освітленості ≤ 250 лк і вимикається при ≥ 350 лк, димер — при ≤ 150 лк і ≥ 250 лк.
+Стан приходить через MQTT (retain), причина останнього перемикання показується у підказці картки.</p>
 
 <form method="post" asp-action="Save" class="save-form">
     <button class="btn-save">Зберегти показання</button>

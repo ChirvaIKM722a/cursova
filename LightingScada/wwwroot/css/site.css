@@ -99,3 +99,18 @@ a { color: #3f8fd2; }
 .msg { color: var(--ok); }
 .inline-form { display: flex; gap: 8px; align-items: center; margin: 0; }
 .inline-form input, .inline-form select { padding: 6px; border: 1px solid var(--off); border-radius: 6px; background: var(--bg); color: var(--fg); }
+
+/* виконавчі механізми на мнемосхемі */
+.actuator .act-box { fill: var(--bg); stroke: var(--off); stroke-width: 2; transition: fill .3s, stroke .3s; }
+.actuator .act-name { fill: var(--fg); font-size: 14px; font-weight: 600; }
+.actuator .act-state { fill: var(--muted); font-size: 16px; font-weight: 700; }
+.actuator .act-time { fill: var(--muted); font-size: 12px; }
+.actuator .act-icon { fill: var(--off); transition: fill .3s; transform-box: fill-box; transform-origin: center; }
+.actuator.on .act-box { fill: rgba(46,158,91,.18); stroke: var(--ok); stroke-width: 3; }
+.actuator.on .act-state { fill: var(--ok); }
+.actuator.on .act-icon { fill: var(--ok); }
+.actuator.on[data-kind="lamp"] .act-icon { fill: var(--lamp); }
+.actuator.on[data-kind="lamp"] .act-icon { animation: actuator-glow 1.4s ease-in-out infinite; }
+.actuator.on[data-kind="dimmer"] .act-icon { animation: actuator-pulse 1s ease-in-out infinite; }
+@keyframes actuator-glow { 50% { opacity: .55; } }
+@keyframes actuator-pulse { 50% { transform: scale(1.3); } }

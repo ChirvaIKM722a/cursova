@@ -1,6 +1,6 @@
 namespace BuildingLightingSystem.Actuators;
 
-public class Relay
+public class Relay : IActuator
 {
     public bool IsOn { get; private set; }
 

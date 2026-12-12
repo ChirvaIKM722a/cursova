@@ -1,11 +1,15 @@
 (function () {
     const TOPIC_LIGHT  = 'lighting/1/sensors/room1/light';
     const TOPIC_MOTION = 'lighting/1/sensors/room1/motion';
-    const LIGHT_THRESHOLD = 300;   // лк, як у LightingControlSystem
+    const TOPIC_LIGHTING = 'lighting/1/actuators/lighting/state';
+    const TOPIC_DIMMER = 'lighting/1/actuators/dimmer/state';
     const STALE_AFTER_MS = 6000;   // дані старші за 6 с вважаються застарілими
     const POLL_MS = 1000;
 
     const $ = id => document.getElementById(id);
+
+    // Останній відомий стан механізмів (за топіком), оновлюється з /Home/Actuators
+    const actuatorStates = {};
 
     function setIndicator(id, reading) {
         const el = $(id);
@@ -41,17 +45,56 @@
         }
         setIndicator('ind-motion', motion);
 
-        // Розрахунковий стан світильника (лише відображення)
-        const lampOn = light && motion && motion.value >= 1 && light.value < LIGHT_THRESHOLD;
-        const brightness = lampOn ? (1 - light.value / LIGHT_THRESHOLD) : 0;
-        $('lamp').style.fill = lampOn ? 'var(--lamp)' : '';
-        $('lamp-glow').setAttribute('opacity', (brightness * 0.6).toFixed(2));
-        $('lamp-state').textContent = lampOn ? 'увімкнено, ' + Math.round(brightness * 100) + '%' : 'вимкнено';
+        renderLamp();
 
         const times = data.sensors.map(s => new Date(s.receivedAtUtc).getTime());
         $('last-update').textContent = times.length
             ? 'Оновлено: ' + new Date(Math.max(...times)).toLocaleTimeString()
             : 'Оновлено: —';
+    }
+
+    // Світильник на схемі відображає справжній стан механізмів, а не розрахунок у браузері
+    function renderLamp() {
+        const lampOn = !!(actuatorStates[TOPIC_LIGHTING] && actuatorStates[TOPIC_LIGHTING].isOn);
+        const dimmerOn = !!(actuatorStates[TOPIC_DIMMER] && actuatorStates[TOPIC_DIMMER].isOn);
+        const brightness = lampOn ? (dimmerOn ? 1 : 0.5) : 0;
+        $('lamp').style.fill = lampOn ? 'var(--lamp)' : '';
+        $('lamp-glow').setAttribute('opacity', (brightness * 0.6).toFixed(2));
+        $('lamp-state').textContent = lampOn
+            ? 'увімкнено, ' + Math.round(brightness * 100) + '%'
+            : 'вимкнено';
+    }
+
+    function showActuator(a) {
+        actuatorStates[a.topic] = a;
+        document.querySelectorAll(`.actuator[data-topic="${a.topic}"]`).forEach(el => {
+            el.classList.toggle('on', a.isOn);
+            el.classList.toggle('off', !a.isOn);
+            el.querySelector('.act-state').textContent = a.isOn ? 'УВІМК' : 'ВИМК';
+            el.querySelector('.act-time').textContent = new Date(a.changedAtUtc).toLocaleTimeString();
+            el.querySelector('title').textContent = a.reason;
+        });
+    }
+
+    async function refreshActuators() {
+        try {
+            const res = await fetch('/Home/Actuators', { cache: 'no-store' });
+
+            if (res.redirected) {   // сеанс завершено: сервер перенаправив на Login
+                window.location.reload();
+                return;
+            }
+
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
+
+            const list = await res.json();
+            list.forEach(showActuator);
+            renderLamp();
+        } catch (e) {
+            console.error('Помилка оновлення механізмів', e);
+        }
     }
 
     async function poll() {
@@ -70,5 +113,7 @@
     }
 
     poll();
+    refreshActuators();
     setInterval(poll, POLL_MS);
+    setInterval(refreshActuators, POLL_MS);
 })();

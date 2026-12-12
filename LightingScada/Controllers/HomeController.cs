@@ -1,3 +1,4 @@
+using BuildingLightingSystem.Entities;
 using LightingScada.Data;
 using LightingScada.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -10,21 +11,33 @@ namespace LightingScada.Controllers;
 public class HomeController : Controller
 {
     private readonly SensorDataStore _store;
+    private readonly ActuatorStateCache _actuatorCache;
+    private readonly SchemeConfigService _scheme;
     private readonly ApplicationDbContext _db;
 
-    public HomeController(SensorDataStore store, ApplicationDbContext db)
+    public HomeController(
+        SensorDataStore store,
+        ActuatorStateCache actuatorCache,
+        SchemeConfigService scheme,
+        ApplicationDbContext db)
     {
         _store = store;
+        _actuatorCache = actuatorCache;
+        _scheme = scheme;
         _db = db;
     }
 
-    // Сторінка мнемосхеми
-    public IActionResult Index() => View();
+    // Сторінка мнемосхеми: моделлю є список механізмів, які малюються на схемі
+    public IActionResult Index() => View(_scheme.GetActuators());
 
     // Актуальні показання у форматі JSON
     [HttpGet]
     public IActionResult GetSensors() =>
         Json(new { connected = _store.IsConnected, sensors = _store.GetAll() });
+
+    // Поточний стан виконавчих механізмів у форматі JSON
+    [HttpGet]
+    public IActionResult Actuators() => Json(_actuatorCache.GetAll());
 
     // Зберігає поточні показання з пам'яті в базу даних
     [HttpPost]

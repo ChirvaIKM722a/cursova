@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using BuildingLightingSystem.Entities;
 using LightingScada.Models;
 using Microsoft.Extensions.Options;
 using MQTTnet;
@@ -10,15 +11,18 @@ public class MqttSubscriberService : BackgroundService
 {
     private readonly MqttSettings _settings;
     private readonly SensorDataStore _store;
+    private readonly ActuatorStateCache _actuatorCache;
     private readonly ILogger<MqttSubscriberService> _logger;
 
     public MqttSubscriberService(
         IOptions<MqttSettings> settings,
         SensorDataStore store,
+        ActuatorStateCache actuatorCache,
         ILogger<MqttSubscriberService> logger)
     {
         _settings = settings.Value;
         _store = store;
+        _actuatorCache = actuatorCache;
         _logger = logger;
     }
 
@@ -36,6 +40,22 @@ public class MqttSubscriberService : BackgroundService
 
                 using var doc = JsonDocument.Parse(payload);
                 var root = doc.RootElement;
+
+
+                if (topic.Contains("/actuators/"))
+                {
+                    _actuatorCache.Update(new ActuatorState
+                    {
+                        Topic = topic,
+                        IsOn = root.GetProperty("isOn").GetBoolean(),
+                        Reason = root.TryGetProperty("reason", out var reason)
+                            ? reason.GetString() ?? ""
+                            : "",
+                        ChangedAtUtc = root.GetProperty("changedAtUtc").GetDateTimeOffset()
+                    });
+                    return Task.CompletedTask;
+                }
+
 
                 var reading = new SensorReading(
                     topic,
@@ -60,6 +80,7 @@ public class MqttSubscriberService : BackgroundService
 
         var subscribeOptions = new MqttClientSubscribeOptionsBuilder()
             .WithTopicFilter(f => f.WithTopic(_settings.TopicFilter))
+            .WithTopicFilter(f => f.WithTopic(_settings.ActuatorTopicFilter))
             .Build();
 
         while (!stoppingToken.IsCancellationRequested)
@@ -70,7 +91,8 @@ public class MqttSubscriberService : BackgroundService
                 {
                     await client.ConnectAsync(options, stoppingToken);
                     await client.SubscribeAsync(subscribeOptions, stoppingToken);
-                    _logger.LogInformation("MQTT: підключено, підписка на {Filter}", _settings.TopicFilter);
+                    _logger.LogInformation("MQTT: підключено, підписка на {Sensors} і {Actuators}",
+                        _settings.TopicFilter, _settings.ActuatorTopicFilter);
                 }
                 _store.IsConnected = client.IsConnected;
             }
