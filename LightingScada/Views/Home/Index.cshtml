@@ -66,6 +66,7 @@
             <text x="52" y="23" class="act-name">@a.Name</text>
             <text x="52" y="44" class="act-state">ВИМК</text>
             <text x="190" y="44" class="act-time" text-anchor="end"></text>
+            <text x="190" y="23" class="act-mode" text-anchor="end">АВТО</text>
         </g>
     }
 </svg>
@@ -94,9 +95,34 @@
     </table>
 </div>
 
-<p class="note">Виконавчі механізми перемикає симулятор за правилами з гістерезисом: освітлення вмикається
-при освітленості ≤ 250 лк і вимикається при ≥ 350 лк, димер — при ≤ 150 лк і ≥ 250 лк.
-Стан приходить через MQTT (retain), причина останнього перемикання показується у підказці картки.</p>
+<p class="note">У режимі АВТО механізми перемикає симулятор за правилами з гістерезисом; уставки задає технічний спеціаліст
+на сторінці «Налаштування». У режимі РУЧН механізм виконує команду оператора. Стан приходить через MQTT (retain),
+причина останнього перемикання показується у підказці картки.</p>
+
+@if (User.IsInRole(AppRoles.Operator) || User.IsInRole(AppRoles.Technician) || User.IsInRole(AppRoles.Admin))
+{
+    <div class="control-panel">
+        @Html.AntiForgeryToken()
+        <h3>Керування механізмами</h3>
+        <span id="control-msg" class="msg"></span>
+        <table class="hist">
+            <tr><th>Механізм</th><th>Режим</th><th>Стан</th><th>Команда</th></tr>
+            @foreach (ActuatorView a in Model)
+            {
+                <tr data-topic="@a.Topic">
+                    <td>@a.Name</td>
+                    <td class="mode-cell">—</td>
+                    <td class="state-cell">—</td>
+                    <td>
+                        <button type="button" class="btn-cmd" data-key="@a.Key" data-mode="auto">Авто</button>
+                        <button type="button" class="btn-cmd" data-key="@a.Key" data-mode="manual" data-on="true">Увімкнути</button>
+                        <button type="button" class="btn-cmd" data-key="@a.Key" data-mode="manual" data-on="false">Вимкнути</button>
+                    </td>
+                </tr>
+            }
+        </table>
+    </div>
+}
 
 <form method="post" asp-action="Save" class="save-form">
     <button class="btn-save">Зберегти показання</button>

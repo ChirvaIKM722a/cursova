@@ -52,6 +52,11 @@ public class MqttSubscriberService : BackgroundService
                     {
                         Topic = topic,
                         IsOn = root.GetProperty("isOn").GetBoolean(),
+                        Mode = root.TryGetProperty("mode", out var modeEl)
+                            ? modeEl.GetString() ?? "auto"
+                            : "auto",
+                        OnLevel = root.TryGetProperty("onLevel", out var onEl) ? onEl.GetDouble() : 0,
+                        OffLevel = root.TryGetProperty("offLevel", out var offEl) ? offEl.GetDouble() : 0,
                         Reason = root.TryGetProperty("reason", out var reason)
                             ? reason.GetString() ?? ""
                             : "",

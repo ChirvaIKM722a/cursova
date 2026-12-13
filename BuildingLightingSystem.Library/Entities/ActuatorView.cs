@@ -1,8 +1,9 @@
 namespace BuildingLightingSystem.Entities;
 
-/// <summary>Опис того, як механізм малюється на мнемосхемі: назва, топік, вид (lamp / dimmer) і координати в SVG.</summary>
+/// <summary>Опис того, як механізм малюється на мнемосхемі: ключ, назва, топік, вид і координати в SVG.</summary>
 public class ActuatorView
 {
+    public string Key { get; set; } = "";
     public string Name { get; set; } = "";
     public string Topic { get; set; } = "";
     public string Kind { get; set; } = "";

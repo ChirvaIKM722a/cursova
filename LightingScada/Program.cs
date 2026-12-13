@@ -10,9 +10,12 @@ using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
 builder.Services.Configure<MqttSettings>(builder.Configuration.GetSection("Mqtt"));
 builder.Services.AddSingleton<SensorDataStore>();
 builder.Services.AddSingleton<ActuatorStateCache>();
+builder.Services.AddSingleton<MqttCommandPublisher>();
 builder.Services.AddSingleton<SchemeConfigService>();
 builder.Services.AddSingleton<AlarmSettingsService>();
 
@@ -66,6 +69,12 @@ builder.Services.AddAuthorization(options =>
         .Build();
 
     options.AddPolicy("CanSaveReadings", policy =>
+    {
+        policy.RequireRole(AppRoles.Operator, AppRoles.Technician, AppRoles.Admin);
+    });
+
+
+    options.AddPolicy("CanControl", policy =>
     {
         policy.RequireRole(AppRoles.Operator, AppRoles.Technician, AppRoles.Admin);
     });

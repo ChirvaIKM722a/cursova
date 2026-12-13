@@ -1,19 +1,20 @@
-@model IReadOnlyList<LightingScada.Services.AlarmLimit>
+@model LightingScada.Models.SettingsViewModel
 @{
     ViewData["Title"] = "Налаштування";
 }
 
-<h2>Пороги тривоги</h2>
+<h2>Налаштування</h2>
 <p class="msg">@TempData["Message"]</p>
 
+<h3>Пороги тривоги</h3>
 <table class="hist">
     <tr><th>Датчик</th><th>Тривога вище</th><th>Діапазон</th></tr>
-    @foreach (var s in Model)
+    @foreach (var s in Model.Limits)
     {
         <tr>
             <td>@s.Name</td>
             <td>
-                <form method="post" asp-action="UpdateMax" class="inline-form">
+                <form method="post" asp-controller="Settings" asp-action="UpdateMax" class="inline-form">
                     <input type="hidden" name="topic" value="@s.Topic" />
                     <input type="number" name="max" value="@s.Max" />
                     <span>@s.Unit</span>
@@ -24,4 +25,46 @@
         </tr>
     }
 </table>
-<p class="note">Новий поріг застосовується до мнемосхеми після оновлення сторінки.</p>
+
+<h3>Уставки виконавчих механізмів</h3>
+<table class="hist">
+    <tr><th>Механізм</th><th>Режим</th><th>Вмикання / вимикання, лк</th><th>Діапазон</th></tr>
+    @foreach (var sp in Model.Setpoints)
+    {
+        <tr>
+            <td>@sp.Name</td>
+            <td>@(sp.Mode == "manual" ? "ручний" : sp.Mode == "auto" ? "автоматичний" : "—")</td>
+            <td>
+                <form method="post" asp-controller="Control" asp-action="SetSetpoints" class="inline-form">
+                    <input type="hidden" name="actuator" value="@sp.Key" />
+                    <input type="number" name="onLevel" value="@sp.OnLevel" min="@sp.RangeMin" max="@sp.RangeMax" required />
+                    <span>/</span>
+                    <input type="number" name="offLevel" value="@sp.OffLevel" min="@sp.RangeMin" max="@sp.RangeMax" required />
+                    <button class="btn-save">Задати</button>
+                </form>
+            </td>
+            <td>@sp.RangeMin…@sp.RangeMax</td>
+        </tr>
+    }
+</table>
+<p class="note">Рівень вмикання має бути нижчим за рівень вимикання (гістерезис). Якщо симулятор ще не надіслав стан, поля порожні.</p>
+
+<h3>Сценарій симулятора</h3>
+<form method="post" asp-controller="Control" asp-action="SetScenario" class="inline-form">
+    <label>Світло:
+        <select name="light">
+            <option value="normal">нормальний режим</option>
+            <option value="dark">темно</option>
+            <option value="bright">дуже світло (аварія)</option>
+        </select>
+    </label>
+    <label>Рух:
+        <select name="motion">
+            <option value="auto">випадковий</option>
+            <option value="present">є завжди</option>
+            <option value="absent">немає</option>
+        </select>
+    </label>
+    <button class="btn-save">Застосувати</button>
+</form>
+<p class="note">Сценарій «дуже світло» піднімає освітленість вище порога тривоги — для демонстрації аварійної індикації та сповіщень.</p>

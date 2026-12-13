@@ -67,12 +67,21 @@
 
     function showActuator(a) {
         actuatorStates[a.topic] = a;
+        const manual = a.mode === 'manual';
+
         document.querySelectorAll(`.actuator[data-topic="${a.topic}"]`).forEach(el => {
             el.classList.toggle('on', a.isOn);
             el.classList.toggle('off', !a.isOn);
             el.querySelector('.act-state').textContent = a.isOn ? 'УВІМК' : 'ВИМК';
             el.querySelector('.act-time').textContent = new Date(a.changedAtUtc).toLocaleTimeString();
+            el.querySelector('.act-mode').textContent = manual ? 'РУЧН' : 'АВТО';
             el.querySelector('title').textContent = a.reason;
+        });
+
+        // Таблиця керування під схемою
+        document.querySelectorAll(`tr[data-topic="${a.topic}"]`).forEach(row => {
+            row.querySelector('.mode-cell').textContent = manual ? 'ручний' : 'автоматичний';
+            row.querySelector('.state-cell').textContent = a.isOn ? 'увімкнено' : 'вимкнено';
         });
     }
 
@@ -111,6 +120,51 @@
             badge.className = 'badge off';
         }
     }
+
+    // ---- Команди керування ----
+    function showControlMessage(text, ok) {
+        const el = $('control-msg');
+        if (!el) return;
+        el.textContent = text;
+        el.style.color = ok ? 'var(--ok)' : '#c0392b';
+    }
+
+    async function sendCommand(button) {
+        const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+        const body = new URLSearchParams({
+            actuator: button.dataset.key,
+            mode: button.dataset.mode,
+            isOn: button.dataset.on === 'true' ? 'true' : 'false'
+        });
+
+        showControlMessage('Надсилання команди…', true);
+
+        try {
+            const res = await fetch('/Control/SetMode', {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': tokenInput ? tokenInput.value : '' },
+                body: body
+            });
+
+            if (res.redirected) {   // сеанс завершено
+                window.location.reload();
+                return;
+            }
+
+            let data = null;
+            try { data = await res.json(); } catch (e) { /* відповідь без JSON */ }
+            showControlMessage(data && data.message ? data.message : `Помилка HTTP ${res.status}`, res.ok);
+
+            // Стан оновиться з наступним опитуванням; прискорюємо його
+            setTimeout(refreshActuators, 400);
+        } catch (e) {
+            showControlMessage('Помилка зв\'язку з сервером.', false);
+        }
+    }
+
+    document.querySelectorAll('.btn-cmd').forEach(button => {
+        button.addEventListener('click', () => sendCommand(button));
+    });
 
     poll();
     refreshActuators();
