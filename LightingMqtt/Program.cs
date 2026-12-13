@@ -24,9 +24,11 @@ var sensors = new List<SensorConfiguration>
 ActuatorConfiguration[] actuators =
 [
     new("Освітлення", new Relay(), lightSensor, Topics.LightingState, Topics.LightingCommand,
-        onLevel: 250, offLevel: 350, onWhenAbove: false),
+        onLevel: 250, offLevel: 350, onWhenAbove: false,
+        allowed: () => motionSensor.IsMotionDetected),
     new("Димер", new Dimmer(), lightSensor, Topics.DimmerState, Topics.DimmerCommand,
-        onLevel: 150, offLevel: 250, onWhenAbove: false),
+        onLevel: 150, offLevel: 250, onWhenAbove: false,
+        allowed: () => motionSensor.IsMotionDetected),
 ];
 
 
@@ -162,7 +164,7 @@ async Task HandleCommandAsync(string topic, string payload)
         return;
     }
 
-    
+   
     if (root.TryGetProperty("onLevel", out var onEl) && root.TryGetProperty("offLevel", out var offEl))
     {
         if (!configuration.TrySetLevels(onEl.GetDouble(), offEl.GetDouble(), user, out string error))
@@ -173,7 +175,7 @@ async Task HandleCommandAsync(string topic, string payload)
         Console.WriteLine($"[CMD] Уставки {configuration.Name} ({user}): {configuration.OnLevel} / {configuration.OffLevel}");
     }
 
-    
+   
     string? mode = root.TryGetProperty("mode", out var modeEl) ? modeEl.GetString() : null;
 
     if (mode == "manual")
@@ -205,7 +207,7 @@ static async Task UpdateActuatorAsync(IMqttClient mqttClient, ActuatorConfigurat
     string? reason = evaluated ?? pending;
     bool isOn = configuration.Actuator.IsOn;
 
-    // Публікуємо лише зміну стану, режиму чи уставок (і перший стан після запуску)
+    
     if (reason is null && !configuration.NeedsPublish && configuration.PublishedState == isOn)
     {
         return;
@@ -221,7 +223,7 @@ static async Task UpdateActuatorAsync(IMqttClient mqttClient, ActuatorConfigurat
         changedAtUtc = DateTimeOffset.UtcNow
     });
 
-    // Retain: брокер зберігає останній стан, і веб бачить його одразу після підключення
+    
     var message = new MqttApplicationMessageBuilder()
         .WithTopic(configuration.Topic)
         .WithPayload(payload)

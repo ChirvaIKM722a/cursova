@@ -1,21 +1,49 @@
+@using BuildingLightingSystem.Entities
+@using LightingScada.Services
 @model List<LightingScada.Data.SensorSample>
 @{
     ViewData["Title"] = "Історія";
+    string topic = (string)ViewBag.Topic;
+    int hours = (int)ViewBag.Hours;
 }
 
 <h2>Історія показань</h2>
-<a asp-action="Index">← до мнемосхеми</a>
+
+<form method="get" asp-action="History" class="inline-form filter-form">
+    <label>Датчик:
+        <select name="topic">
+            <option value="" selected="@(topic == "")">усі</option>
+            <option value="@Topics.SensorLight" selected="@(topic == Topics.SensorLight)">Освітленість</option>
+            <option value="@Topics.SensorMotion" selected="@(topic == Topics.SensorMotion)">Рух / присутність</option>
+        </select>
+    </label>
+    <label>Період:
+        <select name="hours">
+            <option value="1" selected="@(hours == 1)">1 година</option>
+            <option value="6" selected="@(hours == 6)">6 годин</option>
+            <option value="24" selected="@(hours == 24)">24 години</option>
+            <option value="168" selected="@(hours == 168)">7 діб</option>
+            <option value="0" selected="@(hours == 0)">увесь час</option>
+        </select>
+    </label>
+    <button class="btn-save">Показати</button>
+    <a asp-action="ExportCsv" asp-route-topic="@topic" asp-route-hours="@hours">Експорт CSV</a>
+    <a asp-action="Index">← до мнемосхеми</a>
+</form>
+
+<p class="note">Показання записуються автоматично кожні 10 секунд, а також за кнопкою «Зберегти показання». Показано останні 100 записів.</p>
 
 <table class="hist">
     <tr>
-        <th>Час</th><th>Топік</th><th>Значення</th><th>Хто зберіг</th>
+        <th>Час</th><th>Датчик</th><th>Значення</th><th>Одиниця</th><th>Хто зберіг</th>
     </tr>
     @foreach (var s in Model)
     {
         <tr>
             <td>@s.MeasuredAtUtc.ToLocalTime().ToString("dd.MM HH:mm:ss")</td>
-            <td>@s.Topic</td>
-            <td>@s.Value @s.Unit</td>
+            <td>@TopicNames.Get(s.Topic)</td>
+            <td>@s.Value</td>
+            <td>@s.Unit</td>
             <td>@s.SavedBy</td>
         </tr>
     }

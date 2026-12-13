@@ -29,6 +29,7 @@ builder.Services.AddSingleton<NotificationService>();
 builder.Services.AddSingleton<AlarmMonitor>();
 
 builder.Services.AddHostedService<MqttSubscriberService>();
+builder.Services.AddHostedService<HistoryRecorderService>();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -38,20 +39,20 @@ builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
 {
     options.SignIn.RequireConfirmedAccount = false;
 
-    // Вимоги до пароля
+
     options.Password.RequiredLength = 8;
     options.Password.RequireDigit = true;
     options.Password.RequireUppercase = false;
     options.Password.RequireNonAlphanumeric = false;
 
-    // Блокування: 3 невдалі спроби → 5 хвилин
+
     options.Lockout.MaxFailedAccessAttempts = 3;
     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
     options.Lockout.AllowedForNewUsers = true;
 })
 .AddEntityFrameworkStores<ApplicationDbContext>();
 
-// Cookie сеансу: 20 хвилин бездіяльності, недоступна для JavaScript
+
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.Cookie.Name = "LightingScada.Auth";
@@ -73,7 +74,7 @@ builder.Services.AddAuthorization(options =>
         policy.RequireRole(AppRoles.Operator, AppRoles.Technician, AppRoles.Admin);
     });
 
-
+    
     options.AddPolicy("CanControl", policy =>
     {
         policy.RequireRole(AppRoles.Operator, AppRoles.Technician, AppRoles.Admin);

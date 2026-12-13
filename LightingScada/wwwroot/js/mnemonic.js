@@ -34,10 +34,8 @@
             $('light-unit').textContent = 'лк';
         }
         setIndicator('ind-light', light);
-        if (light) {
-            const el = $('ind-light');
-            el.classList.toggle('alarm', light.value > Number(el.dataset.max));
-        }
+
+        $('ind-light').classList.toggle('alarm', (data.alarms || []).includes(TOPIC_LIGHT));
 
         if (motion) {
             $('motion-value').textContent = motion.value >= 1 ? 'Рух виявлено' : 'Руху немає';
@@ -89,7 +87,7 @@
         try {
             const res = await fetch('/Home/Actuators', { cache: 'no-store' });
 
-            if (res.redirected) {   // сеанс завершено: сервер перенаправив на Login
+            if (res.redirected) {  
                 window.location.reload();
                 return;
             }
@@ -109,7 +107,7 @@
     async function poll() {
         try {
             const response = await fetch('/Home/GetSensors', { cache: 'no-store' });
-            if (response.redirected) {   // сеанс завершено: сервер перенаправив на Login
+            if (response.redirected) { 
                 window.location.reload();
                 return;
             }
@@ -121,7 +119,7 @@
         }
     }
 
-    // ---- Команди керування ----
+
     function showControlMessage(text, ok) {
         const el = $('control-msg');
         if (!el) return;
@@ -155,7 +153,7 @@
             try { data = await res.json(); } catch (e) { /* відповідь без JSON */ }
             showControlMessage(data && data.message ? data.message : `Помилка HTTP ${res.status}`, res.ok);
 
-            // Стан оновиться з наступним опитуванням; прискорюємо його
+
             setTimeout(refreshActuators, 400);
         } catch (e) {
             showControlMessage('Помилка зв\'язку з сервером.', false);

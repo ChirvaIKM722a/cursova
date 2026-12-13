@@ -1,0 +1,33 @@
+@using BuildingLightingSystem.Entities
+@{
+    ViewData["Title"] = "Тренди";
+}
+
+<h2>Тренди</h2>
+
+<div class="inline-form filter-form">
+    <label>Датчик:
+        <select id="trend-topic">
+            <option value="@Topics.SensorLight">Освітленість</option>
+            <option value="@Topics.SensorMotion">Рух / присутність</option>
+        </select>
+    </label>
+    <label>Період:
+        <select id="trend-hours">
+            <option value="1">1 година</option>
+            <option value="6" selected>6 годин</option>
+            <option value="24">24 години</option>
+            <option value="168">7 діб</option>
+        </select>
+    </label>
+    <span id="trend-info" class="note"></span>
+</div>
+
+<div class="trend-box">
+    <canvas id="trend" width="900" height="380"></canvas>
+</div>
+<p class="note">Дані беруться з бази даних. Червоні пунктирні лінії — допустимі межі тривоги. Графік оновлюється кожні 10 секунд.</p>
+
+@section Scripts {
+    <script src="~/js/trends.js"></script>
+}

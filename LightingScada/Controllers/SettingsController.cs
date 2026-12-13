@@ -50,15 +50,15 @@ public class SettingsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult UpdateMax(string topic, int max)
+    public IActionResult UpdateLimits(string topic, int min, int max)
     {
-        if (!_alarms.UpdateMax(topic, max))
+        if (!_alarms.UpdateLimits(topic, min, max))
         {
-            TempData["Message"] = "Поріг поза допустимим діапазоном або датчик не знайдено.";
+            TempData["Message"] = "Межі поза допустимим діапазоном, мінімум більший за максимум або датчика не знайдено.";
             return RedirectToAction("Index");
         }
 
-        TempData["Message"] = "Поріг збережено, користувач: " + User.Identity?.Name;
+        TempData["Message"] = $"Межі збережено ({min}…{max}), користувач: {User.Identity?.Name}";
         return RedirectToAction("Index");
     }
 }

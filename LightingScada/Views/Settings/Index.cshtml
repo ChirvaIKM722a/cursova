@@ -6,17 +6,19 @@
 <h2>Налаштування</h2>
 <p class="msg">@TempData["Message"]</p>
 
-<h3>Пороги тривоги</h3>
+<h3>Допустимі межі параметрів (тривога)</h3>
 <table class="hist">
-    <tr><th>Датчик</th><th>Тривога вище</th><th>Діапазон</th></tr>
+    <tr><th>Датчик</th><th>Мінімум / максимум</th><th>Діапазон</th></tr>
     @foreach (var s in Model.Limits)
     {
         <tr>
             <td>@s.Name</td>
             <td>
-                <form method="post" asp-controller="Settings" asp-action="UpdateMax" class="inline-form">
+                <form method="post" asp-controller="Settings" asp-action="UpdateLimits" class="inline-form">
                     <input type="hidden" name="topic" value="@s.Topic" />
-                    <input type="number" name="max" value="@s.Max" />
+                    <input type="number" name="min" value="@s.Min" min="@s.RangeMin" max="@s.RangeMax" required />
+                    <span>…</span>
+                    <input type="number" name="max" value="@s.Max" min="@s.RangeMin" max="@s.RangeMax" required />
                     <span>@s.Unit</span>
                     <button class="btn-save">Зберегти</button>
                 </form>
@@ -25,6 +27,7 @@
         </tr>
     }
 </table>
+<p class="note">Значення поза межами вважається аварійним: індикатор на мнемосхемі червоніє, у Telegram надсилається повідомлення. Межі зберігаються на диску і діють після перезапуску.</p>
 
 <h3>Уставки виконавчих механізмів</h3>
 <table class="hist">

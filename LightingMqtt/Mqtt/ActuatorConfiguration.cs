@@ -34,6 +34,9 @@ public class ActuatorConfiguration
 
     public ControlMode Mode { get; private set; } = ControlMode.Auto;
 
+    // Додаткова умова дозволу вмикання (наприклад, у приміщенні є люди); null — умови немає
+    public Func<bool>? Allowed { get; }
+
     // Останній стан, опублікований у MQTT, і ознака того, що треба опублікувати ще раз
     public bool? PublishedState { get; set; }
     public bool NeedsPublish { get; private set; } = true;
@@ -50,7 +53,8 @@ public class ActuatorConfiguration
         double offLevel,
         bool onWhenAbove,
         double rangeMin = 0,
-        double rangeMax = 1000)
+        double rangeMax = 1000,
+        Func<bool>? allowed = null)
     {
         Name = name;
         Actuator = actuator;
@@ -62,6 +66,7 @@ public class ActuatorConfiguration
         OnWhenAbove = onWhenAbove;
         RangeMin = rangeMin;
         RangeMax = rangeMax;
+        Allowed = allowed;
     }
 
     // Автоматичний режим: повертає причину, якщо стан змінився, інакше null
@@ -73,12 +78,20 @@ public class ActuatorConfiguration
         }
 
         double value = ControlSensor.Value;
+        bool allowed = Allowed?.Invoke() ?? true;
 
-        if (!Actuator.IsOn && ShouldTurnOn(value))
+        if (!Actuator.IsOn && allowed && ShouldTurnOn(value))
         {
             Actuator.TurnOn();
             return $"{ControlSensor.Name} = {Math.Round(value, 1)} {ControlSensor.Unit}, " +
                    $"{(OnWhenAbove ? "вище" : "нижче")} {OnLevel}";
+        }
+
+        // Людей у приміщенні немає — механізм вимикається незалежно від освітленості
+        if (Actuator.IsOn && !allowed)
+        {
+            Actuator.TurnOff();
+            return "у приміщенні немає руху";
         }
 
         if (Actuator.IsOn && ShouldTurnOff(value))
